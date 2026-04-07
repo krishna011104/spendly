@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg0:#080808;--bg1:#111111;--bg2:#181818;--bg3:#222222;--bg4:#2a2a2a;
+  --border:#2e2e2e;--border2:#3a3a3a;
+  --text0:#f5f5f5;--text1:#c8c8c8;--text2:#888;--text3:#555;
+  --accent:#c8ff00;--accent2:#a8d900;--accentdim:rgba(200,255,0,0.12);
+  --red:#ff4444;--reddim:rgba(255,68,68,0.12);
+  --blue:#4488ff;--bluedim:rgba(68,136,255,0.12);
+  --orange:#ff8c42;--orangedim:rgba(255,140,66,0.12);
+  --purple:#a855f7;--purpledim:rgba(168,85,247,0.12);
+  --teal:#22d3ee;--tealdim:rgba(34,211,238,0.12);
+  --pink:#f472b6;--pinkdim:rgba(244,114,182,0.12);
+  --r:10px;--r2:16px;
+  --mob-nav-h:64px;
+}
+html{-webkit-tap-highlight-color:transparent}
+body{background:var(--bg0);color:var(--text0);font-family:'Syne',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* ─── AUTH SCREEN ─────────────────────────────────────── */
+#auth-screen{
+  position:fixed;inset:0;background:var(--bg0);z-index:9999;
+  display:flex;align-items:center;justify-content:center;padding:20px;
+}
+.auth-box{
+  background:var(--bg1);border:1px solid var(--border2);border-radius:24px;
+  padding:40px 36px;width:100%;max-width:400px;
+}
+.auth-logo{display:flex;align-items:center;gap:10px;margin-bottom:32px;justify-content:center}
+.auth-logo-icon{width:44px;height:44px;background:var(--accent);border-radius:12px;display:flex;align-items:center;justify-content:center}
+.auth-logo-icon svg{width:24px;height:24px}
+.auth-logo-text{font-size:26px;font-weight:800;letter-spacing:-0.5px}
+.auth-logo-text span{color:var(--accent)}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg2);border-radius:12px;padding:5px;margin-bottom:28px}
+.auth-tab{padding:9px;border:none;background:none;color:var(--text2);font-size:13px;font-weight:600;cursor:pointer;border-radius:9px;font-family:'Syne',sans-serif;transition:all 0.15s}
+.auth-tab.active{background:var(--bg4);color:var(--text0)}
+.auth-field{margin-bottom:16px}
+.auth-label{font-size:11px;font-weight:600;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:7px;display:block}
+.auth-input{
+  width:100%;background:var(--bg2);border:1px solid var(--border2);
+  color:var(--text0);padding:13px 14px;border-radius:10px;
+  font-size:14px;font-family:'Syne',sans-serif;outline:none;transition:border 0.15s;
+}
+.auth-input:focus{border-color:var(--accent)}
+.auth-input::placeholder{color:var(--text3)}
+.auth-btn{
+  width:100%;background:var(--accent);color:#000;border:none;border-radius:12px;
+  padding:14px;font-size:14px;font-weight:800;cursor:pointer;
+  font-family:'Syne',sans-serif;margin-top:6px;transition:all 0.15s;
+}
+.auth-btn:hover{background:var(--accent2);transform:scale(1.01)}
+.auth-btn:active{transform:scale(0.98)}
+.auth-error{font-size:12px;color:var(--red);margin-top:10px;text-align:center;min-height:18px}
+.auth-hint{font-size:11px;color:var(--text3);text-align:center;margin-top:14px}
+
+/* ─── LAYOUT ─────────────────────────────────────────── */
+.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+
+/* ─── SIDEBAR ─────────────────────────────────────────── */
+.sidebar{background:var(--bg1);border-right:1px solid var(--border);padding:28px 0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.logo{padding:0 24px 32px;display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-icon svg{width:20px;height:20px}
+.logo-text{font-size:20px;font-weight:800;color:var(--text0);letter-spacing:-0.5px}
+.logo-text span{color:var(--accent)}
+
+.nav{flex:1;padding:0 12px;overflow-y:auto}
+.nav-section{margin-bottom:28px}
+.nav-label{font-size:10px;font-weight:500;color:var(--text3);letter-spacing:2px;text-transform:uppercase;padding:0 12px;margin-bottom:8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;transition:all 0.15s;margin-bottom:2px;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:var(--bg3);color:var(--text0)}
+.nav-item.active{background:var(--accentdim);color:var(--accent);border:1px solid rgba(200,255,0,0.2)}
+.nav-item svg{width:16px;height:16px;flex-shrink:0}
+
+.sidebar-bottom{padding:16px 12px 0;border-top:1px solid var(--border);margin-top:8px}
+.budget-bar-wrap{padding:12px;background:var(--bg2);border-radius:10px;border:1px solid var(--border)}
+.budget-meta{display:flex;justify-content:space-between;margin-bottom:8px;font-size:11px}
+.budget-bar{height:4px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.budget-fill{height:100%;background:var(--accent);border-radius:4px;transition:width 0.4s}
+
+/* user chip in sidebar */
+.user-chip{display:flex;align-items:center;gap:10px;padding:0 12px;margin-bottom:16px}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:var(--accentdim);border:1px solid rgba(200,255,0,0.25);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--accent);flex-shrink:0;text-transform:uppercase}
+.user-name{font-size:12px;font-weight:600;color:var(--text1);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logout-btn{background:none;border:none;cursor:pointer;color:var(--text3);padding:4px;border-radius:6px;display:flex;align-items:center;transition:color 0.15s}
+.logout-btn:hover{color:var(--red)}
+.logout-btn svg{width:15px;height:15px}
+
+/* ─── MAIN ────────────────────────────────────────────── */
+.main{background:var(--bg0);overflow:hidden;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:28px 32px 0;margin-bottom:28px;gap:12px}
+.page-title{font-size:26px;font-weight:800;letter-spacing:-0.5px}
+.page-title span{color:var(--accent)}
+.topbar-right{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.add-btn{background:var(--accent);color:#000;border:none;border-radius:10px;padding:10px 20px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:'Syne',sans-serif;transition:all 0.15s;white-space:nowrap}
+.add-btn:hover{background:var(--accent2);transform:scale(1.02)}
+.add-btn:active{transform:scale(0.98)}
+.month-select{background:var(--bg2);border:1px solid var(--border2);color:var(--text0);padding:9px 14px;border-radius:10px;font-size:13px;font-family:'Syne',sans-serif;cursor:pointer;outline:none}
+
+.section{padding:0 32px 32px}
+
+/* ─── STATS ROW ───────────────────────────────────────── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+.stat-card{background:var(--bg1);border:1px solid var(--border);border-radius:var(--r2);padding:20px;position:relative;overflow:hidden;cursor:default}
+.stat-card::before{content:'';position:absolute;top:0;right:0;width:60px;height:60px;border-radius:0 var(--r2) 0 60px;opacity:0.15}
+.stat-card.green::before{background:var(--accent)}
+.stat-card.red::before{background:var(--red)}
+.stat-card.blue::before{background:var(--blue)}
+.stat-card.orange::before{background:var(--orange)}
+.stat-label{font-size:11px;color:var(--text2);font-weight:500;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.stat-val{font-size:26px;font-weight:800;letter-spacing:-1px;line-height:1;margin-bottom:4px;font-family:'JetBrains Mono',monospace}
+.stat-val.green{color:var(--accent)}
+.stat-val.red{color:var(--red)}
+.stat-val.blue{color:var(--blue)}
+.stat-val.orange{color:var(--orange)}
+.stat-sub{font-size:11px;color:var(--text3)}
+
+/* ─── GRID ────────────────────────────────────────────── */
+.grid2{display:grid;grid-template-columns:1fr 340px;gap:20px;margin-bottom:28px}
+.card{background:var(--bg1);border:1px solid var(--border);border-radius:var(--r2);padding:22px}
+.card-title{font-size:13px;font-weight:700;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center}
+
+/* ─── CHART ───────────────────────────────────────────── */
+.chart-wrap{position:relative;height:180px;display:flex;align-items:flex-end;gap:8px}
+.bar-group{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+.bar-container{width:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px;height:150px}
+.bar{border-radius:4px 4px 0 0;transition:all 0.3s;cursor:pointer;position:relative;min-width:10px}
+.bar:hover{opacity:0.8}
+.bar.income{background:var(--accent)}
+.bar.expense{background:var(--bg4)}
+.bar.expense:hover{background:var(--border2)}
+.bar-label{font-size:9px;color:var(--text3);font-weight:500}
+
+/* ─── CATEGORY LIST ───────────────────────────────────── */
+.cat-list{display:flex;flex-direction:column;gap:10px}
+.cat-item{display:flex;align-items:center;gap:12px}
+.cat-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.cat-name{font-size:13px;color:var(--text1);flex:1}
+.cat-bar-wrap{flex:2;height:4px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.cat-bar-fill{height:100%;border-radius:4px}
+.cat-amt{font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--text2);min-width:60px;text-align:right}
+
+/* ─── TRANSACTIONS ────────────────────────────────────── */
+.tx-list{display:flex;flex-direction:column;gap:8px}
+.tx-item{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--bg2);border-radius:12px;border:1px solid transparent;transition:all 0.15s;cursor:pointer}
+.tx-item:hover{border-color:var(--border2);background:var(--bg3)}
+.tx-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.tx-info{flex:1;min-width:0}
+.tx-name{font-size:14px;font-weight:600;color:var(--text0);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-meta{font-size:11px;color:var(--text3);display:flex;gap:8px}
+.tx-tag{background:var(--bg4);border-radius:4px;padding:1px 6px}
+.tx-amt{font-size:15px;font-weight:700;font-family:'JetBrains Mono',monospace;flex-shrink:0}
+.tx-amt.neg{color:var(--red)}
+.tx-amt.pos{color:var(--accent)}
+.tx-del{background:none;border:none;color:var(--text3);cursor:pointer;padding:6px;border-radius:6px;opacity:0;transition:all 0.15s;font-size:14px;flex-shrink:0}
+.tx-item:hover .tx-del{opacity:1}
+.tx-del:hover{color:var(--red);background:var(--reddim)}
+
+/* ─── MODAL ───────────────────────────────────────────── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:999;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
+.modal-bg.open{display:flex}
+.modal{background:var(--bg1);border:1px solid var(--border2);border-radius:20px 20px 20px 20px;padding:28px;width:420px;max-width:100vw;max-height:92vh;overflow-y:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.modal-title{font-size:18px;font-weight:800}
+.modal-close{background:var(--bg3);border:none;color:var(--text1);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif}
+.modal-close:hover{background:var(--bg4);color:var(--text0)}
+.form-row{margin-bottom:16px}
+.form-label{font-size:11px;font-weight:600;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:7px;display:block}
+.form-input{width:100%;background:var(--bg2);border:1px solid var(--border2);color:var(--text0);padding:12px 14px;border-radius:10px;font-size:14px;font-family:'Syne',sans-serif;outline:none;transition:border 0.15s;-webkit-appearance:none}
+.form-input:focus{border-color:var(--accent)}
+.form-input::placeholder{color:var(--text3)}
+.type-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.type-btn{padding:10px;border-radius:10px;border:1px solid var(--border2);background:var(--bg2);color:var(--text2);font-size:13px;font-weight:600;cursor:pointer;font-family:'Syne',sans-serif;transition:all 0.15s;text-align:center}
+.type-btn.active-expense{background:var(--reddim);border-color:var(--red);color:var(--red)}
+.type-btn.active-income{background:var(--accentdim);border-color:var(--accent);color:var(--accent)}
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cat-btn{padding:8px 4px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-size:12px;cursor:pointer;font-family:'Syne',sans-serif;transition:all 0.15s;text-align:center}
+.cat-btn.selected{border-color:var(--accent);background:var(--accentdim);color:var(--accent)}
+.save-btn{width:100%;background:var(--accent);color:#000;border:none;border-radius:10px;padding:13px;font-size:14px;font-weight:800;cursor:pointer;font-family:'Syne',sans-serif;margin-top:6px;transition:all 0.15s}
+.save-btn:hover{background:var(--accent2);transform:scale(1.01)}
+.save-btn:active{transform:scale(0.98)}
+
+/* ─── MISC ────────────────────────────────────────────── */
+.empty{text-align:center;padding:40px;color:var(--text3);font-size:13px}
+.empty-icon{font-size:32px;margin-bottom:8px}
+.tag{padding:3px 8px;border-radius:5px;font-size:10px;font-weight:600;letter-spacing:0.5px}
+
+/* ─── MOBILE BOTTOM NAV ───────────────────────────────── */
+.mob-nav{display:none}
+
+/* ─── MOBILE TOPBAR FAB ───────────────────────────────── */
+.fab{display:none;position:fixed;bottom:calc(var(--mob-nav-h) + 16px);right:20px;z-index:100;width:52px;height:52px;background:var(--accent);border:none;border-radius:50%;font-size:26px;font-weight:300;color:#000;cursor:pointer;box-shadow:0 4px 20px rgba(200,255,0,0.35);align-items:center;justify-content:center;transition:all 0.2s}
+.fab:active{transform:scale(0.93)}
+
+/* ─── RESPONSIVE: TABLET (≤900px) ────────────────────── */
+@media(max-width:900px){
+  .app{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .main{padding-bottom:var(--mob-nav-h)}
+  .topbar{padding:20px 18px 0;margin-bottom:20px}
+  .page-title{font-size:20px}
+  .section{padding:0 18px 24px}
+  .add-btn{display:none}
+  .fab{display:flex}
+  .mob-nav{
+    display:flex;
+    position:fixed;bottom:0;left:0;right:0;height:var(--mob-nav-h);
+    background:var(--bg1);border-top:1px solid var(--border);
+    z-index:200;
+    padding:0 8px;
+    align-items:stretch;
+  }
+  .mob-nav-item{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:4px;border:none;background:none;cursor:pointer;
+    color:var(--text3);font-family:'Syne',sans-serif;font-size:10px;font-weight:600;
+    letter-spacing:0.5px;text-transform:uppercase;
+    border-top:2px solid transparent;transition:all 0.15s;
+    padding:0 4px;
+  }
+  .mob-nav-item svg{width:20px;height:20px;transition:all 0.15s}
+  .mob-nav-item.active{color:var(--accent);border-top-color:var(--accent)}
+  .mob-nav-item:active{background:var(--bg2)}
+  .stats-row{grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}
+  .stat-card{padding:14px}
+  .stat-val{font-size:20px}
+  .grid2{grid-template-columns:1fr;gap:14px;margin-bottom:18px}
+  .modal-bg{align-items:flex-end}
+  .modal{border-radius:20px 20px 0 0;width:100%;max-width:100vw;padding:24px 20px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+  /* mobile topbar user */
+  .mob-user-row{display:flex;align-items:center;justify-content:flex-end;padding:0 18px;margin-bottom:8px;gap:8px;font-size:12px;color:var(--text2)}
+  .mob-user-row span{font-weight:600;color:var(--text1)}
+  .mob-logout{background:none;border:none;cursor:pointer;color:var(--red);font-size:11px;font-family:'Syne',sans-serif;font-weight:600;padding:4px 8px;border-radius:6px;border:1px solid var(--reddim)}
+}
+@media(min-width:901px){
+  .mob-user-row{display:none}
+}
+
+/* ─── RESPONSIVE: SMALL MOBILE (≤480px) ──────────────── */
+@media(max-width:480px){
+  .topbar{padding:16px 14px 0}
+  .page-title{font-size:18px}
+  .month-select{font-size:11px;padding:7px 10px}
+  .section{padding:0 14px 20px}
+  .stats-row{grid-template-columns:repeat(2,1fr);gap:8px}
+  .stat-card{padding:12px}
+  .stat-label{font-size:9px}
+  .stat-val{font-size:18px}
+  .cat-grid{grid-template-columns:repeat(2,1fr)}
+  .tx-item{padding:12px 12px;gap:10px}
+  .tx-icon{width:34px;height:34px;font-size:15px}
+  .tx-name{font-size:13px}
+  .tx-amt{font-size:13px}
+  .tx-del{opacity:1}
+  .card{padding:16px}
+  .mob-user-row{padding:0 14px}
+}
+</style>
+</head>
+<body>
+
+<!-- ─── AUTH SCREEN ─────────────────────────────────────── -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <div class="auth-logo-text">Spend<span>ly</span></div>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+      <button class="auth-tab" id="tab-signup" onclick="switchTab('signup')">Sign Up</button>
+    </div>
+
+    <!-- Login Form -->
+    <div id="form-login">
+      <div class="auth-field">
+        <label class="auth-label">Username</label>
+        <input class="auth-input" id="login-user" type="text" placeholder="Enter your username" autocomplete="username" />
+      </div>
+      <div class="auth-field">
+        <label class="auth-label">Password</label>
+        <input class="auth-input" id="login-pass" type="password" placeholder="Enter your password" autocomplete="current-password" />
+      </div>
+      <button class="auth-btn" onclick="doLogin()">Sign In →</button>
+      <div class="auth-error" id="login-err"></div>
+    </div>
+
+    <!-- Signup Form -->
+    <div id="form-signup" style="display:none">
+      <div class="auth-field">
+        <label class="auth-label">Choose Username</label>
+        <input class="auth-input" id="signup-user" type="text" placeholder="e.g. rahul_123" autocomplete="username" />
+      </div>
+      <div class="auth-field">
+        <label class="auth-label">Create Password</label>
+        <input class="auth-input" id="signup-pass" type="password" placeholder="Min 4 characters" autocomplete="new-password" />
+      </div>
+      <div class="auth-field">
+        <label class="auth-label">Confirm Password</label>
+        <input class="auth-input" id="signup-pass2" type="password" placeholder="Repeat password" autocomplete="new-password" />
+      </div>
+      <button class="auth-btn" onclick="doSignup()">Create Account →</button>
+      <div class="auth-error" id="signup-err"></div>
+    </div>
+
+    <div class="auth-hint">Your data is saved privately per account on this device.</div>
+  </div>
+</div>
+
+<!-- ─── MAIN APP (hidden until login) ──────────────────── -->
+<div class="app" id="app-root" style="display:none">
+
+<!-- ─── DESKTOP SIDEBAR ────────────────────────────────── -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round">
+        <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+      </svg>
+    </div>
+    <div class="logo-text">Spend<span>ly</span></div>
+  </div>
+
+  <!-- User chip -->
+  <div class="user-chip">
+    <div class="user-avatar" id="sb-avatar">U</div>
+    <div class="user-name" id="sb-username">User</div>
+    <button class="logout-btn" onclick="doLogout()" title="Sign out">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+      </svg>
+    </button>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-section">
+      <div class="nav-label">Main</div>
+      <button class="nav-item active" onclick="setPage('dashboard',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" onclick="setPage('transactions',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        Transactions
+      </button>
+      <button class="nav-item" onclick="setPage('analytics',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Analytics
+      </button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Settings</div>
+      <button class="nav-item" onclick="setPage('budget',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"/><path d="M12 6v6l4 2"/></svg>
+        Budget
+      </button>
+    </div>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="budget-bar-wrap">
+      <div class="budget-meta">
+        <span style="font-size:11px;color:var(--text2);font-weight:600">Monthly Budget</span>
+        <span style="font-size:11px;color:var(--accent);font-family:'JetBrains Mono',monospace" id="sb-pct">0%</span>
+      </div>
+      <div style="font-size:10px;color:var(--text3);margin-bottom:8px">
+        <span id="sb-spent">₹0</span> of <span id="sb-budget">₹50,000</span>
+      </div>
+      <div class="budget-bar"><div class="budget-fill" id="sb-fill" style="width:0%"></div></div>
+    </div>
+  </div>
+</aside>
+
+<!-- ─── MAIN CONTENT ───────────────────────────────────── -->
+<main class="main" id="main-content">
+  <!-- Mobile user row -->
+  <div class="mob-user-row">
+    <span id="mob-username">User</span>
+    <button class="mob-logout" onclick="doLogout()">Sign Out</button>
+  </div>
+
+  <div class="topbar">
+    <div>
+      <div class="page-title" id="page-title">Dashboard <span>Overview</span></div>
+      <div style="font-size:12px;color:var(--text3);margin-top:4px" id="page-sub">Your financial pulse at a glance</div>
+    </div>
+    <div class="topbar-right">
+      <select class="month-select" id="month-filter" onchange="render()">
+        <option value="all">All Time</option>
+        <option value="0">January</option><option value="1">February</option><option value="2">March</option>
+        <option value="3">April</option><option value="4">May</option><option value="5">June</option>
+        <option value="6">July</option><option value="7">August</option><option value="8">September</option>
+        <option value="9">October</option><option value="10">November</option><option value="11">December</option>
+      </select>
+      <button class="add-btn" onclick="openModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Entry
+      </button>
+    </div>
+  </div>
+
+  <div class="section" id="page-body"></div>
+</main>
+</div>
+
+<!-- ─── MOBILE BOTTOM NAV ──────────────────────────────── -->
+<nav class="mob-nav" id="mob-nav" style="display:none">
+  <button class="mob-nav-item active" id="mn-dashboard" onclick="mobNav('dashboard')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Home
+  </button>
+  <button class="mob-nav-item" id="mn-transactions" onclick="mobNav('transactions')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+    Entries
+  </button>
+  <button class="mob-nav-item" id="mn-analytics" onclick="mobNav('analytics')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    Analytics
+  </button>
+  <button class="mob-nav-item" id="mn-budget" onclick="mobNav('budget')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"/><path d="M12 6v6l4 2"/></svg>
+    Budget
+  </button>
+</nav>
+
+<!-- ─── FLOATING ACTION BUTTON (MOBILE) ───────────────── -->
+<button class="fab" id="fab-btn" style="display:none" onclick="openModal()" aria-label="Add Entry">＋</button>
+
+<!-- ─── ADD ENTRY MODAL ────────────────────────────────── -->
+<div class="modal-bg" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">New Entry</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Type</label>
+      <div class="type-toggle">
+        <button class="type-btn active-expense" id="btn-expense" onclick="setType('expense')">Expense</button>
+        <button class="type-btn" id="btn-income" onclick="setType('income')">Income</button>
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Description</label>
+      <input class="form-input" id="f-desc" placeholder="e.g. Netflix, Salary, Groceries" />
+    </div>
+    <div class="form-row">
+      <label class="form-label">Amount (₹)</label>
+      <input class="form-input" id="f-amt" type="number" placeholder="0.00" min="0" inputmode="decimal" />
+    </div>
+    <div class="form-row">
+      <label class="form-label">Date</label>
+      <input class="form-input" id="f-date" type="date" />
+    </div>
+    <div class="form-row" id="cat-row">
+      <label class="form-label">Category</label>
+      <div class="cat-grid" id="cat-grid"></div>
+    </div>
+    <button class="save-btn" onclick="saveEntry()">Save Entry</button>
+  </div>
+</div>
+
+<script>
+// ─── AUTH HELPERS ──────────────────────────────────────
+const USERS_KEY = 'spendly_users'; // {username: hashedPass}
+
+function getUsers(){ return JSON.parse(localStorage.getItem(USERS_KEY)||'{}'); }
+function saveUsers(u){ localStorage.setItem(USERS_KEY,JSON.stringify(u)); }
+
+// simple hash (not cryptographic, just obfuscation for local storage)
+function hashPass(p){ let h=0;for(let i=0;i<p.length;i++){h=((h<<5)-h)+p.charCodeAt(i);h|=0;}return h.toString(36); }
+
+function switchTab(t){
+  document.getElementById('tab-login').classList.toggle('active',t==='login');
+  document.getElementById('tab-signup').classList.toggle('active',t==='signup');
+  document.getElementById('form-login').style.display=t==='login'?'':'none';
+  document.getElementById('form-signup').style.display=t==='signup'?'':'none';
+  document.getElementById('login-err').textContent='';
+  document.getElementById('signup-err').textContent='';
+}
+
+function doLogin(){
+  const u=document.getElementById('login-user').value.trim().toLowerCase();
+  const p=document.getElementById('login-pass').value;
+  const err=document.getElementById('login-err');
+  if(!u||!p){err.textContent='Please enter username and password.';return;}
+  const users=getUsers();
+  if(!users[u]){err.textContent='Account not found. Please sign up first.';return;}
+  if(users[u]!==hashPass(p)){err.textContent='Incorrect password.';return;}
+  startSession(u);
+}
+
+function doSignup(){
+  const u=document.getElementById('signup-user').value.trim().toLowerCase();
+  const p=document.getElementById('signup-pass').value;
+  const p2=document.getElementById('signup-pass2').value;
+  const err=document.getElementById('signup-err');
+  if(!u||!p){err.textContent='All fields are required.';return;}
+  if(u.length<3){err.textContent='Username must be at least 3 characters.';return;}
+  if(!/^[a-z0-9_]+$/.test(u)){err.textContent='Username: letters, numbers, underscore only.';return;}
+  if(p.length<4){err.textContent='Password must be at least 4 characters.';return;}
+  if(p!==p2){err.textContent='Passwords do not match.';return;}
+  const users=getUsers();
+  if(users[u]){err.textContent='Username already taken. Please choose another.';return;}
+  users[u]=hashPass(p);
+  saveUsers(users);
+  startSession(u);
+}
+
+function startSession(username){
+  currentUser=username;
+  sessionStorage.setItem('spendly_session',username);
+  // Load this user's data
+  entries=JSON.parse(localStorage.getItem('spendly_data_'+username)||'[]');
+  monthBudget=+(localStorage.getItem('spendly_budget_'+username)||50000);
+  // Show app
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('app-root').style.display='grid';
+  document.getElementById('mob-nav').style.display='flex';
+  document.getElementById('fab-btn').style.display='flex';
+  // Update user displays
+  document.getElementById('sb-username').textContent=username;
+  document.getElementById('mob-username').textContent=username;
+  document.getElementById('sb-avatar').textContent=username[0].toUpperCase();
+  // Reset to dashboard
+  currentPage='dashboard';
+  document.querySelectorAll('.nav-item').forEach((n,i)=>{n.classList.toggle('active',i===0)});
+  const now=new Date();
+  document.getElementById('month-filter').value=now.getMonth();
+  render();
+}
+
+function doLogout(){
+  currentUser=null;
+  entries=[];
+  sessionStorage.removeItem('spendly_session');
+  document.getElementById('app-root').style.display='none';
+  document.getElementById('mob-nav').style.display='none';
+  document.getElementById('fab-btn').style.display='none';
+  document.getElementById('auth-screen').style.display='flex';
+  // reset login form
+  document.getElementById('login-user').value='';
+  document.getElementById('login-pass').value='';
+  document.getElementById('login-err').textContent='';
+  switchTab('login');
+}
+
+// Enter key support for auth forms
+document.getElementById('login-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+document.getElementById('login-user').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('login-pass').focus()});
+document.getElementById('signup-pass2').addEventListener('keydown',e=>{if(e.key==='Enter')doSignup()});
+
+// ─── APP STATE ─────────────────────────────────────────
+const CATS = [
+  {id:'food',label:'🍜 Food',color:'#ff8c42',dim:'rgba(255,140,66,0.15)'},
+  {id:'transport',label:'🚗 Travel',color:'#4488ff',dim:'rgba(68,136,255,0.15)'},
+  {id:'shopping',label:'🛍 Shop',color:'#f472b6',dim:'rgba(244,114,182,0.15)'},
+  {id:'health',label:'❤️ Health',color:'#22d3ee',dim:'rgba(34,211,238,0.15)'},
+  {id:'bills',label:'⚡ Bills',color:'#a855f7',dim:'rgba(168,85,247,0.15)'},
+  {id:'entertain',label:'🎮 Fun',color:'#c8ff00',dim:'rgba(200,255,0,0.15)'},
+  {id:'salary',label:'💼 Salary',color:'#c8ff00',dim:'rgba(200,255,0,0.15)'},
+  {id:'invest',label:'📈 Invest',color:'#22d3ee',dim:'rgba(34,211,238,0.15)'},
+  {id:'other',label:'📦 Other',color:'#888',dim:'rgba(136,136,136,0.15)'},
+];
+
+let currentUser = null;
+let entries = [];
+let currentPage = 'dashboard';
+let entryType = 'expense';
+let selCat = 'food';
+let monthBudget = 50000;
+
+function save(){
+  if(currentUser) localStorage.setItem('spendly_data_'+currentUser,JSON.stringify(entries));
+}
+function fmt(n){return '₹'+Math.abs(n).toLocaleString('en-IN',{maximumFractionDigits:0})}
+function cat(id){return CATS.find(c=>c.id===id)||CATS[8]}
+
+function getFiltered(){
+  const m=document.getElementById('month-filter').value;
+  if(m==='all') return entries;
+  return entries.filter(e=>{
+    const d=new Date(e.date);
+    return d.getMonth()==+m && d.getFullYear()==new Date().getFullYear();
+  });
+}
+
+function setPage(p,el){
+  currentPage=p;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.querySelectorAll('.mob-nav-item').forEach(n=>n.classList.remove('active'));
+  const mob=document.getElementById('mn-'+p);
+  if(mob) mob.classList.add('active');
+  render();window.scrollTo(0,0);
+}
+
+function mobNav(p){
+  currentPage=p;
+  document.querySelectorAll('.mob-nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('mn-'+p).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+p+"'")) n.classList.add('active');
+  });
+  render();window.scrollTo(0,0);
+}
+
+function render(){
+  const titles={
+    dashboard:['Dashboard <span>Overview</span>','Your financial pulse at a glance'],
+    transactions:['All <span>Transactions</span>','Every entry, every rupee'],
+    analytics:['Spending <span>Analytics</span>','Understand your money habits'],
+    budget:['<span>Budget</span> Settings','Control your monthly limits']
+  };
+  const t=titles[currentPage];
+  document.getElementById('page-title').innerHTML=t[0];
+  document.getElementById('page-sub').textContent=t[1];
+  if(currentPage==='dashboard') renderDashboard();
+  else if(currentPage==='transactions') renderTransactions();
+  else if(currentPage==='analytics') renderAnalytics();
+  else if(currentPage==='budget') renderBudget();
+  updateSidebar();
+}
+
+function updateSidebar(){
+  const now=new Date();
+  const monthExp=entries.filter(e=>e.type==='expense'&&new Date(e.date).getMonth()===now.getMonth()&&new Date(e.date).getFullYear()===now.getFullYear()).reduce((a,b)=>a+b.amount,0);
+  const pct=Math.min((monthExp/monthBudget)*100,100);
+  document.getElementById('sb-spent').textContent=fmt(monthExp);
+  document.getElementById('sb-budget').textContent=fmt(monthBudget);
+  document.getElementById('sb-pct').textContent=pct.toFixed(0)+'%';
+  document.getElementById('sb-fill').style.width=pct+'%';
+  document.getElementById('sb-fill').style.background=pct>85?'#ff4444':pct>60?'#ff8c42':'#c8ff00';
+}
+
+function renderDashboard(){
+  const data=getFiltered();
+  const inc=data.filter(e=>e.type==='income').reduce((a,b)=>a+b.amount,0);
+  const exp=data.filter(e=>e.type==='expense').reduce((a,b)=>a+b.amount,0);
+  const bal=inc-exp;
+  const tx=data.length;
+  const recent=[...entries].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5);
+  const catTotals={};
+  data.filter(e=>e.type==='expense').forEach(e=>{catTotals[e.category]=(catTotals[e.category]||0)+e.amount});
+  document.getElementById('page-body').innerHTML=`
+  <div class="stats-row">
+    <div class="stat-card green"><div class="stat-label">Balance</div><div class="stat-val green">${fmt(bal)}</div><div class="stat-sub">${tx} transactions</div></div>
+    <div class="stat-card blue"><div class="stat-label">Income</div><div class="stat-val blue">${fmt(inc)}</div><div class="stat-sub">total earned</div></div>
+    <div class="stat-card red"><div class="stat-label">Expenses</div><div class="stat-val red">${fmt(exp)}</div><div class="stat-sub">total spent</div></div>
+    <div class="stat-card orange"><div class="stat-label">Saved</div><div class="stat-val orange">${inc>0?((bal/inc)*100).toFixed(0):0}%</div><div class="stat-sub">of income</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Monthly Overview <span style="font-size:10px;color:var(--text3)">Income vs Expenses</span></div>
+      ${renderBarChart()}
+    </div>
+    <div class="card">
+      <div class="card-title">By Category</div>
+      <div class="cat-list">
+        ${Object.keys(catTotals).length===0?'<div class="empty"><div class="empty-icon">📊</div>No expenses yet</div>':
+          Object.entries(catTotals).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([id,amt])=>{
+            const c=cat(id);const pct=exp>0?(amt/exp*100).toFixed(0):0;
+            return `<div class="cat-item"><div class="cat-dot" style="background:${c.color}"></div><div class="cat-name">${c.label.split(' ')[1]}</div><div class="cat-bar-wrap"><div class="cat-bar-fill" style="width:${pct}%;background:${c.color}"></div></div><div class="cat-amt">${fmt(amt)}</div></div>`;
+          }).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:0">
+    <div class="card-title">Recent Transactions</div>
+    <div class="tx-list">
+      ${recent.length===0?'<div class="empty"><div class="empty-icon">💸</div>No transactions yet. Add your first one!</div>':recent.map(e=>txRow(e)).join('')}
+    </div>
+  </div>`;
+}
+
+function renderBarChart(){
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const now=new Date();
+  const last6=Array.from({length:6},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1);return{m:d.getMonth(),y:d.getFullYear(),label:months[d.getMonth()]}});
+  const maxV=last6.reduce((mx,{m,y})=>{
+    const inc=entries.filter(e=>e.type==='income'&&new Date(e.date).getMonth()===m&&new Date(e.date).getFullYear()===y).reduce((a,b)=>a+b.amount,0);
+    const exp=entries.filter(e=>e.type==='expense'&&new Date(e.date).getMonth()===m&&new Date(e.date).getFullYear()===y).reduce((a,b)=>a+b.amount,0);
+    return Math.max(mx,inc,exp);
+  },1);
+  return `<div class="chart-wrap">${last6.map(({m,y,label})=>{
+    const inc=entries.filter(e=>e.type==='income'&&new Date(e.date).getMonth()===m&&new Date(e.date).getFullYear()===y).reduce((a,b)=>a+b.amount,0);
+    const exp=entries.filter(e=>e.type==='expense'&&new Date(e.date).getMonth()===m&&new Date(e.date).getFullYear()===y).reduce((a,b)=>a+b.amount,0);
+    const ih=Math.round((inc/maxV)*140);const eh=Math.round((exp/maxV)*140);
+    return `<div class="bar-group"><div class="bar-container"><div class="bar income" style="height:${ih}px" title="Income: ${fmt(inc)}"></div><div class="bar expense" style="height:${eh}px" title="Expense: ${fmt(exp)}"></div></div><div class="bar-label">${label}</div></div>`;
+  }).join('')}
+    <div style="position:absolute;right:0;top:0;display:flex;gap:10px;font-size:10px;color:var(--text3)">
+      <span><span style="display:inline-block;width:8px;height:8px;background:var(--accent);border-radius:2px;margin-right:3px"></span>Income</span>
+      <span><span style="display:inline-block;width:8px;height:8px;background:var(--bg4);border-radius:2px;margin-right:3px"></span>Expense</span>
+    </div>
+  </div>`;
+}
+
+function renderTransactions(){
+  const data=[...getFiltered()].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  document.getElementById('page-body').innerHTML=`
+  <div class="card" style="margin-bottom:0">
+    <div class="card-title">All Entries <span style="background:var(--bg3);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;color:var(--text1)">${data.length}</span></div>
+    <div class="tx-list">
+      ${data.length===0?'<div class="empty"><div class="empty-icon">📭</div>No transactions found</div>':data.map(e=>txRow(e)).join('')}
+    </div>
+  </div>`;
+}
+
+function txRow(e){
+  const c=cat(e.category);
+  const d=new Date(e.date).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+  return `<div class="tx-item">
+    <div class="tx-icon" style="background:${c.dim}">${c.label.split(' ')[0]}</div>
+    <div class="tx-info"><div class="tx-name">${e.desc}</div><div class="tx-meta"><span>${d}</span><span class="tx-tag">${c.label.split(' ')[1]}</span></div></div>
+    <div class="tx-amt ${e.type==='expense'?'neg':'pos'}">${e.type==='expense'?'-':'+'}${fmt(e.amount)}</div>
+    <button class="tx-del" onclick="deleteEntry('${e.id}')">✕</button>
+  </div>`;
+}
+
+function renderAnalytics(){
+  const data=getFiltered();
+  const exp=data.filter(e=>e.type==='expense');
+  const catTotals={};
+  exp.forEach(e=>{catTotals[e.category]=(catTotals[e.category]||0)+e.amount});
+  const total=Object.values(catTotals).reduce((a,b)=>a+b,0)||1;
+  const sorted=Object.entries(catTotals).sort((a,b)=>b[1]-a[1]);
+  const expTotal=data.filter(e=>e.type==='expense');
+  document.getElementById('page-body').innerHTML=`
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div class="card">
+      <div class="card-title">Category Breakdown</div>
+      ${sorted.length===0?'<div class="empty"><div class="empty-icon">📊</div>No expenses to analyze</div>':
+        sorted.map(([id,amt])=>{const c=cat(id);const pct=(amt/total*100).toFixed(1);
+        return `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:13px;color:var(--text1)">${c.label}</span><span style="font-size:12px;font-family:'JetBrains Mono',monospace;color:${c.color}">${pct}% · ${fmt(amt)}</span></div><div style="height:6px;background:var(--bg3);border-radius:4px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${c.color};border-radius:4px;transition:width 0.5s"></div></div></div>`;}).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">Quick Stats</div>
+      ${[
+        ['Avg. Daily Spend','₹'+(expTotal.length?Math.round(total/30).toLocaleString('en-IN'):'0')],
+        ['Biggest Expense',expTotal.length?fmt(Math.max(...expTotal.map(e=>e.amount))):'₹0'],
+        ['Total Transactions',data.length+''],
+        ['Expense Entries',expTotal.length+''],
+        ['Income Entries',data.filter(e=>e.type==='income').length+''],
+        ['Top Category',sorted.length?cat(sorted[0][0]).label:'—'],
+      ].map(([l,v])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)"><span style="font-size:13px;color:var(--text2)">${l}</span><span style="font-size:14px;font-weight:600;color:var(--text0)">${v}</span></div>`).join('')}
+    </div>
+  </div>`;
+  const ag=document.querySelector('#page-body > div[style*="grid-template-columns:1fr 1fr"]');
+  if(ag&&window.innerWidth<=600){ag.style.gridTemplateColumns='1fr';}
+}
+
+function renderBudget(){
+  document.getElementById('page-body').innerHTML=`
+  <div class="card" style="max-width:500px">
+    <div class="card-title">Monthly Budget</div>
+    <div style="margin-bottom:20px">
+      <label class="form-label" style="display:block;margin-bottom:8px">Set your monthly budget (₹)</label>
+      <input class="form-input" type="number" id="budget-input" value="${monthBudget}" style="margin-bottom:12px" inputmode="numeric" />
+      <button onclick="saveBudget()" style="background:var(--accent);color:#000;border:none;padding:11px 24px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Syne',sans-serif;width:100%">Update Budget</button>
+    </div>
+    <div style="padding:16px;background:var(--bg2);border-radius:12px;border:1px solid var(--border)">
+      <div style="font-size:12px;color:var(--text2);margin-bottom:10px">Current Month Progress</div>
+      <div id="budget-preview"></div>
+    </div>
+  </div>`;
+  updateBudgetPreview();
+}
+
+function saveBudget(){
+  const v=+document.getElementById('budget-input').value;
+  if(v>0){
+    monthBudget=v;
+    if(currentUser) localStorage.setItem('spendly_budget_'+currentUser,v);
+    updateSidebar();updateBudgetPreview();
+  }
+}
+
+function updateBudgetPreview(){
+  const el=document.getElementById('budget-preview');
+  if(!el)return;
+  const now=new Date();
+  const spent=entries.filter(e=>e.type==='expense'&&new Date(e.date).getMonth()===now.getMonth()).reduce((a,b)=>a+b.amount,0);
+  const pct=Math.min((spent/monthBudget)*100,100);
+  const color=pct>85?'#ff4444':pct>60?'#ff8c42':'#c8ff00';
+  el.innerHTML=`
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px">
+      <span style="color:var(--text1)">Spent: <strong style="color:${color}">${fmt(spent)}</strong></span>
+      <span style="color:var(--text2)">Budget: ${fmt(monthBudget)}</span>
+    </div>
+    <div style="height:8px;background:var(--bg3);border-radius:4px;overflow:hidden">
+      <div style="height:100%;width:${pct}%;background:${color};border-radius:4px"></div>
+    </div>
+    <div style="font-size:11px;color:var(--text3);margin-top:6px">${pct.toFixed(0)}% used · ${fmt(monthBudget-spent)} remaining</div>`;
+}
+
+function openModal(){
+  document.getElementById('modal').classList.add('open');
+  const today=new Date().toISOString().split('T')[0];
+  document.getElementById('f-date').value=today;
+  document.getElementById('f-desc').value='';
+  document.getElementById('f-amt').value='';
+  setType('expense');renderCatGrid();
+  setTimeout(()=>{if(window.innerWidth>600) document.getElementById('f-desc').focus();},100);
+}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+
+function setType(t){
+  entryType=t;
+  document.getElementById('btn-expense').className='type-btn'+(t==='expense'?' active-expense':'');
+  document.getElementById('btn-income').className='type-btn'+(t==='income'?' active-income':'');
+  renderCatGrid();
+}
+
+function renderCatGrid(){
+  const incCats=['salary','invest','other'];
+  const expCats=['food','transport','shopping','health','bills','entertain','other'];
+  const show=entryType==='income'?incCats:expCats;
+  const cats=CATS.filter(c=>show.includes(c.id));
+  if(!cats.find(c=>c.id===selCat)) selCat=cats[0].id;
+  document.getElementById('cat-grid').innerHTML=cats.map(c=>`
+    <button class="cat-btn ${selCat===c.id?'selected':''}" onclick="selCat='${c.id}';renderCatGrid()"
+      style="${selCat===c.id?`border-color:${c.color};background:${c.dim};color:${c.color}`:''}">${c.label}</button>`).join('');
+}
+
+function saveEntry(){
+  const desc=document.getElementById('f-desc').value.trim();
+  const amt=parseFloat(document.getElementById('f-amt').value);
+  const date=document.getElementById('f-date').value;
+  if(!desc||!amt||!date||amt<=0){
+    document.getElementById('f-desc').style.borderColor=!desc?'#ff4444':'';
+    document.getElementById('f-amt').style.borderColor=(!amt||amt<=0)?'#ff4444':'';
+    return;
+  }
+  entries.unshift({id:Date.now()+'',desc,amount:amt,type:entryType,category:selCat,date});
+  save();closeModal();render();
+}
+
+function deleteEntry(id){
+  entries=entries.filter(e=>e.id!==id);save();render();
+}
+
+window.addEventListener('resize',()=>{if(currentPage==='analytics') render();});
+
+// ─── AUTO-LOGIN from session ──────────────────────────
+const sess=sessionStorage.getItem('spendly_session');
+if(sess){
+  const users=getUsers();
+  if(users[sess]) startSession(sess);
+}
+</script>
+</body>
+</html>
